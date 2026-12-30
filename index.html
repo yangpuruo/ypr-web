@@ -1,0 +1,1167 @@
+html
+
+
+复制
+
+
+下载
+
+
+运行
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>汉字拆包奇遇记 · 包 (bāo)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:"KaiTi","STKaiti","PingFang SC","Microsoft YaHei",serif;
+  background:#f6ecd6;color:#2b2b2b;min-height:100vh;overflow-x:hidden;padding:18px;position:relative;
+}
+.bg-layer{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bg-paper{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255,255,255,.85), transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(212,160,23,.16), transparent 45%),
+    repeating-linear-gradient(0deg, rgba(180,150,100,.04) 0px, rgba(180,150,100,.04) 1px, transparent 1px, transparent 4px),
+    repeating-linear-gradient(90deg, rgba(180,150,100,.04) 0px, rgba(180,150,100,.04) 1px, transparent 1px, transparent 4px),
+    linear-gradient(160deg,#fdfaf2,#f3e8d0 55%,#e8d8b8);
+  animation:paperBreath 14s ease-in-out infinite alternate;
+}
+@keyframes paperBreath{from{filter:brightness(1)}to{filter:brightness(1.04)}}
+.ink-blob{position:absolute;border-radius:50%;filter:blur(65px);opacity:.34;animation:blobMove 24s ease-in-out infinite alternate}
+.ink-blob.b1{width:420px;height:420px;background:#8c7a5b;top:-120px;left:-100px}
+.ink-blob.b2{width:520px;height:520px;background:#c9973b;bottom:-160px;right:-140px;animation-duration:30s;animation-delay:-6s}
+.ink-blob.b3{width:300px;height:300px;background:#b83227;top:40%;left:60%;opacity:.13;animation-duration:20s;animation-delay:-3s}
+@keyframes blobMove{0%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,-30px) scale(1.1)}100%{transform:translate(-20px,40px) scale(.96)}}
+.cloud{position:absolute;height:100px;width:360px;background:radial-gradient(ellipse,#fffdf7cc,transparent 70%);filter:blur(10px);animation:drift 32s linear infinite alternate}
+.cloud.c1{top:10%;left:-12%}.cloud.c2{top:55%;right:-18%;animation-duration:40s;animation-delay:-8s}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(90px)}}
+.petal{position:absolute;top:-10vh;font-size:24px;opacity:.7;animation:fall linear infinite;filter:drop-shadow(0 2px 4px rgba(0,0,0,.1))}
+@keyframes fall{0%{transform:translateY(-10vh) rotate(0deg)}50%{transform:translateY(50vh) rotate(180deg) translateX(35px)}100%{transform:translateY(110vh) rotate(360deg) translateX(-25px)}}
+.bird{position:absolute;font-size:18px;opacity:.45;animation:fly 36s linear infinite}
+@keyframes fly{0%{transform:translate(-10vw,20vh)}50%{transform:translate(50vw,10vh)}100%{transform:translate(110vw,25vh)}}
+.mountains{position:fixed;bottom:0;left:0;width:100%;height:170px;z-index:0;opacity:.38;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 180'%3E%3Cpath d='M0 180 Q120 50 240 120 T480 90 T720 130 T960 70 T1200 100 L1200 180 Z' fill='%238c7a5b'/%3E%3Cpath d='M0 180 Q180 90 360 140 T720 110 T1080 140 L1200 120 L1200 180 Z' fill='%236b5a3e' opacity='.55'/%3E%3C/svg%3E") no-repeat bottom/cover;
+}
+.wrap{position:relative;z-index:2;max-width:960px;margin:auto}
+header{text-align:center;margin-bottom:20px}
+h1{font-size:2.3rem;color:#b83227;letter-spacing:5px;text-shadow:1px 2px 0 #fff}
+.sub{color:#7a6a53;margin-top:6px;font-size:.96rem}
+.card{background:rgba(255,253,246,.92);backdrop-filter:blur(5px);border:1px solid #dcc8a4;border-radius:22px;padding:22px;margin-bottom:18px;box-shadow:0 10px 28px rgba(120,90,30,.12);transition:.3s}
+.card:hover{box-shadow:0 14px 36px rgba(120,90,30,.18)}
+h2{font-size:1.2rem;color:#b83227;border-left:6px solid #b83227;padding-left:12px;margin-bottom:14px}
+.box-wrap{text-align:center;padding:14px}
+.box{width:160px;height:160px;margin:8px auto 16px;border-radius:30px;background:linear-gradient(145deg,#e4c07a,#c9973b);color:#fff;font-size:3.8rem;font-weight:bold;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 16px 34px rgba(160,110,20,.4);animation:pulseBox 2.4s ease-in-out infinite;transition:.25s;user-select:none}
+.box:hover{transform:scale(1.07) rotate(-2deg)}
+@keyframes pulseBox{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.box.open{animation:burst .7s ease forwards}
+@keyframes burst{0%{transform:scale(1)}50%{transform:scale(1.25) rotate(10deg);box-shadow:0 0 60px #d4a017}100%{transform:scale(.8);opacity:.1}}
+.hide{display:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{background:#b83227;color:#fff;border:0;border-radius:999px;padding:9px 20px;font-size:.95rem;cursor:pointer;transition:.2s;font-family:inherit}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(184,50,39,.28)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.blue{background:#2c7da0}.btn.gold{background:#c9973b}
+.btn.ghost{background:#fff;color:#b83227;border:1px solid #b83227}
+.big{font-size:4.6rem;cursor:pointer;line-height:1;transition:.2s}
+.big:hover{transform:scale(1.08)}
+.bub{width:70px;height:70px;border-radius:50%;border:2px solid #8ecae6;background:radial-gradient(circle at 30% 30%,#fff,#d6effc);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.08rem;transition:.28s;user-select:none}
+.bub:hover{transform:scale(1.12)}
+.bub.pop{transform:scale(0);opacity:0}
+.evo-timeline{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:10px 0}
+.evo-item{flex:1;min-width:140px;max-width:180px;background:#fffdf8;border:1px solid #d8c39a;border-radius:16px;padding:14px 10px;text-align:center;cursor:pointer;transition:.3s;animation:fadeUp .5s ease both;position:relative}
+.evo-item:hover{transform:translateY(-6px);border-color:#b83227;box-shadow:0 10px 22px rgba(184,50,39,.15)}
+.evo-item.done{border-color:#2e8b57;background:#f4fbf6}
+.evo-svg{width:74px;height:74px;margin:6px auto;object-fit:contain;display:block}
+.evo-label{font-size:.82rem;color:#7a6a53;font-weight:bold}
+.evo-desc{font-size:.78rem;color:#666;margin-top:6px;line-height:1.5;display:none}
+.evo-item.show-desc .evo-desc{display:block;animation:fadeUp .4s}
+.evo-item::after{content:"→";position:absolute;right:-14px;top:50%;transform:translateY(-50%);color:#c9973b;font-size:1.2rem}
+.evo-item:last-child::after{display:none}
+@media(max-width:700px){.evo-item::after{display:none}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.part-card{border:2px dashed #c9973b;border-radius:16px;padding:18px;text-align:center;animation:fadeUp .4s ease;background:#fffdf8}
+.combo-big{font-size:2.8rem;color:#b83227;font-weight:bold;margin:8px 0;animation:bounceIn .6s}
+@keyframes bounceIn{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+.step-badge{display:inline-block;background:#b83227;color:#fff;border-radius:999px;padding:2px 12px;font-size:.8rem;margin-bottom:8px}
+.chip{background:#fff;border:1px solid #d8c39a;border-radius:999px;padding:7px 14px;cursor:pointer;transition:.2s;font-size:.95rem;user-select:none}
+.chip:hover{background:#fdf0d5;transform:scale(1.05)}
+.sent{background:#fff;border-left:4px solid #c9973b;padding:10px 14px;border-radius:10px;margin:8px 0;box-shadow:0 2px 8px rgba(0,0,0,.03);animation:fadeUp .4s}
+.en{color:#7a6a53;font-size:.86rem;margin-top:4px}
+.tok{border:1px solid #2c7da0;color:#2c7da0;background:#fff;border-radius:10px;padding:7px 12px;cursor:pointer;font-size:.95rem;user-select:none}
+.tok.used{opacity:.25;pointer-events:none}
+.ans{min-height:50px;border:2px dashed #2c7da0;border-radius:12px;padding:8px;display:flex;gap:8px;flex-wrap:wrap;background:#f4fbff;margin:10px 0}
+.ans .tok{background:#2c7da0;color:#fff}
+.msg{font-weight:bold;color:#2e8b57;margin-top:8px;min-height:24px}
+.tip{color:#7a6a53;font-size:.9rem;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="bg-layer">
+  <div class="bg-paper"></div>
+  <div class="ink-blob b1"></div><div class="ink-blob b2"></div><div class="ink-blob b3"></div>
+  <div class="cloud c1"></div><div class="cloud c2"></div>
+  <span class="petal" style="left:6%;animation-duration:14s">🌸</span>
+  <span class="petal" style="left:24%;animation-duration:19s;animation-delay:-4s">🍃</span>
+  <span class="petal" style="left:46%;animation-duration:16s;animation-delay:-7s">🌸</span>
+  <span class="petal" style="left:70%;animation-duration:21s;animation-delay:-2s">🍃</span>
+  <span class="petal" style="left:88%;animation-duration:18s;animation-delay:-9s">🌸</span>
+  <span class="bird" style="animation-delay:-5s">🕊️</span>
+  <span class="bird" style="animation-delay:-18s;top:10%">🕊️</span>
+</div>
+<div class="mountains"></div>
+
+<div class="wrap">
+  <header>
+    <h1>汉字拆包奇遇记</h1>
+    <div class="sub">零基础慢学 · 汉字「包 bāo」的音、源、形、义、用</div>
+  </header>
+
+  <div class="card box-wrap">
+    <div class="box" id="box">包</div>
+    <p style="color:#7a6a53">点击神秘礼包，一步步慢慢解锁</p>
+  </div>
+
+  <div id="main" class="hide">
+
+    <!-- 第一关 四声调大闯关 -->
+    <div class="card" id="level1">
+      <h2>第一关 · 音：四声调大闯关</h2>
+      <p class="tip">先听四个声调，感受声音的高低变化：<b>bāo（平）</b>、<b>báo（升）</b>、<b>bǎo（拐）</b>、<b>bào（降）</b>。</p>
+
+      <!-- 四个声调卡 -->
+      <div class="row" style="justify-content:center;margin:12px 0">
+        <div class="chip" style="text-align:center;padding:12px 16px" onclick="speak('包',0.6)">
+          <svg width="70" height="36" viewBox="0 0 100 60"><path d="M10 30 L90 30" stroke="#b83227" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+          <b>bāo</b><br><span style="font-size:.78rem;color:#888">一声 平</span>
+        </div>
+        <div class="chip" style="text-align:center;padding:12px 16px" onclick="speak('薄',0.6)">
+          <svg width="70" height="36" viewBox="0 0 100 60"><path d="M10 50 Q50 25 90 10" stroke="#b83227" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+          <b>báo</b><br><span style="font-size:.78rem;color:#888">二声 升</span>
+        </div>
+        <div class="chip" style="text-align:center;padding:12px 16px" onclick="speak('饱',0.6)">
+          <svg width="70" height="36" viewBox="0 0 100 60"><path d="M10 20 Q50 55 90 25" stroke="#b83227" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+          <b>bǎo</b><br><span style="font-size:.78rem;color:#888">三声 拐</span>
+        </div>
+        <div class="chip" style="text-align:center;padding:12px 16px" onclick="speak('抱',0.6)">
+          <svg width="70" height="36" viewBox="0 0 100 60"><path d="M10 10 Q50 30 90 50" stroke="#b83227" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+          <b>bào</b><br><span style="font-size:.78rem;color:#888">四声 降</span>
+        </div>
+      </div>
+
+      <!-- 声调滑梯动画 -->
+      <div style="background:#fffdf8;border:2px dashed #c9973b;border-radius:16px;padding:16px;text-align:center;margin-bottom:14px">
+        <p style="font-weight:bold;color:#7a6a53;margin-bottom:8px">🎵 声调滑梯：看小球怎么走</p>
+        <div style="height:70px;position:relative;background:linear-gradient(90deg,#fdf0d5,#fff);border-radius:10px;overflow:hidden">
+          <div id="tonePath" style="position:absolute;left:8%;top:50%;height:4px;width:84%;background:#b83227;border-radius:2px;transform:translateY(-50%);transition:.5s;"></div>
+          <div id="toneDot" style="position:absolute;left:8%;top:50%;width:16px;height:16px;background:#b83227;border-radius:50%;transform:translate(-50%,-50%);transition:left 1.6s linear, top 1.6s linear;"></div>
+        </div>
+        <div class="row" style="justify-content:center;margin-top:10px">
+          <button class="btn" onclick="playToneAnim(1);speak('包',0.5)">一声 平</button>
+          <button class="btn blue" onclick="playToneAnim(2);speak('薄',0.5)">二声 升</button>
+          <button class="btn gold" onclick="playToneAnim(3);speak('饱',0.5)">三声 拐</button>
+          <button class="btn ghost" onclick="playToneAnim(4);speak('抱',0.5)">四声 降</button>
+        </div>
+      </div>
+
+      <!-- 听音选调 -->
+      <div style="background:#fffdf8;border:2px dashed #c9973b;border-radius:16px;padding:16px;text-align:center;margin-bottom:14px">
+        <p style="font-weight:bold;color:#7a6a53;margin-bottom:8px">🎯 小游戏：听一听，这是第几声？</p>
+        <button class="btn blue" id="playQuiz" onclick="playQuizTone()">🔊 播放语音</button>
+        <div class="row" id="quizToneOpts" style="justify-content:center;margin-top:10px"></div>
+        <div class="msg" id="smsg"></div>
+      </div>
+
+      <button class="btn gold hide" id="unlock2">✅ 第一关完成，进入第二关：字的演变 ➡️</button>
+    </div>
+
+    <!-- 第二关 演变 -->
+    <div class="card hide" id="level2">
+      <h2>第二关 · 源：汉字「包」的演变过程</h2>
+      <p class="tip">“包”最初像胎衣裹着胎儿。请依次点击下面每一张卡片，看字形变化，全部点完才能过关：</p>
+      <div class="evo-timeline" id="evoLine"></div>
+      <div class="msg" id="evoMsg">已探索 0 / 4 个时期</div>
+      <button class="btn gold hide" id="unlock3">✅ 演变看完啦，进入第三关：形旁声旁 ➡️</button>
+    </div>
+
+    <!-- 第三关 字族慢学 -->
+    <div class="card hide" id="level3">
+      <h2>第三关 · 形：形旁 + 声旁「包」拼新字</h2>
+      <p class="tip">慢学模式：每个字分 <b>5 步</b>（看零件→解释→慢读→组词→造句）。先点一个形旁：</p>
+      <div class="row" id="rads" style="margin:12px 0"></div>
+      <div id="lessonArea" class="part-card hide">
+        <div id="stepView"></div>
+        <div class="row" style="justify-content:center;margin-top:14px">
+          <button class="btn ghost" id="prevStep">上一步</button>
+          <button class="btn" id="nextStep">下一步 ➡️</button>
+        </div>
+      </div>
+      <div class="msg" id="partMsg"></div>
+      <button class="btn gold hide" id="unlock4">✅ 完成 3 个字族探索，进入第四关：义与用 ➡️</button>
+    </div>
+
+    <!-- 第四关 义与用 -->
+    <div class="card hide" id="level4">
+      <h2>第四关 · 义与用：百变「包」掌柜</h2>
+      <p class="tip">请把四个分类都点开看一遍词卡和例句，慢慢读：</p>
+      <div class="row" id="tabs" style="margin:12px 0"></div>
+      <div id="panel"></div>
+      <div class="msg" id="tabMsg">已探索分类 0 / 4</div>
+      <button class="btn gold hide" id="unlock5">✅ 分类看完，进入第五关：造句拼图 ➡️</button>
+    </div>
+
+    <!-- 第五关 造句 -->
+    <div class="card hide" id="level5">
+      <h2>第五关 · 造句拼图</h2>
+      <p id="sprompt" class="tip" style="font-weight:bold"></p>
+      <div class="ans" id="ans"></div>
+      <div class="row" id="bank" style="margin:10px 0"></div>
+      <div class="row">
+        <button class="btn" onclick="checkSent()">✅ 检查句子</button>
+        <button class="btn blue" onclick="nextSent()">下一句 ➡️</button>
+      </div>
+      <div class="msg" id="sentMsg"></div>
+      <button class="btn gold hide" id="unlock6">✅ 造句完成，进入第六关：小测验 ➡️</button>
+    </div>
+
+    <!-- 第六关 测验 -->
+    <div class="card hide" id="level6">
+      <h2>第六关 · 小测验：听音选字</h2>
+      <p class="tip">听语音，选出对应的词卡，测测学会了没：</p>
+      <div class="row" style="margin:10px 0">
+        <button class="btn blue" id="quizSpeak">🔊 播放语音</button>
+      </div>
+      <div class="row" id="quizOptions"></div>
+      <div class="msg" id="quizMsg"></div>
+      <button class="btn gold hide" id="unlock7">✅ 测验通过，进入第七关：汉字积木小铺 ➡️</button>
+    </div>
+
+    <!-- 第七关 积木小铺 -->
+    <div class="card hide" id="level7">
+      <h2>第七关 · 汉字积木小铺：拼一拼，找不同</h2>
+      <p class="tip">汉字像积木！有的积木能拆开理解，有的必须合在一起才有意思。慢慢点下面的积木，看看能拼出什么：</p>
+
+      <div style="background:#fffdf8;border:2px dashed #c9973b;border-radius:16px;padding:16px;text-align:center;margin:12px 0">
+        <p style="font-weight:bold;color:#7a6a53">🧩 第一组：能拆开拼的</p>
+        <div class="row" style="justify-content:center;margin:10px 0">
+          <button class="btn ghost" onclick="speak('书',0.7)">书 (book)</button>
+          <span style="font-size:1.4rem;color:#b83227">+</span>
+          <button class="btn ghost" onclick="speak('包',0.7)">包 (bag)</button>
+          <span style="font-size:1.4rem;color:#b83227">=</span>
+          <button class="btn" onclick="speak('书包',0.65);markBuild('A')">书包 (schoolbag)</button>
+        </div>
+        <p class="tip">“书包”就是装书的包，拆开都认识！</p>
+      </div>
+
+      <div style="background:#fffdf8;border:2px dashed #c9973b;border-radius:16px;padding:16px;text-align:center;margin:12px 0">
+        <p style="font-weight:bold;color:#7a6a53">🧩 第二组：合起来才懂</p>
+        <div class="row" style="justify-content:center;margin:10px 0">
+          <button class="btn ghost" onclick="speak('巧',0.7)">巧</button>
+          <span style="font-size:1.4rem;color:#b83227">+</span>
+          <button class="btn ghost" onclick="speak('克',0.7)">克</button>
+          <span style="font-size:1.4rem;color:#b83227">+</span>
+          <button class="btn ghost" onclick="speak('力',0.7)">力</button>
+          <span style="font-size:1.4rem;color:#b83227">=</span>
+          <button class="btn" onclick="speak('巧克力',0.6);markBuild('B')">巧克力 (chocolate)</button>
+        </div>
+        <p class="tip">“巧克力”是声音借过来的词，拆开“巧、克、力”跟巧克力没关系，必须三个字合在一起才算一个意思！</p>
+      </div>
+
+      <div class="msg" id="flipMsg">已完成 0 / 2 组积木拼搭</div>
+      <button class="btn gold hide" id="unlock8">✅ 拼搭完成，通关领证书 ➡️</button>
+    </div>
+
+    <!-- 通关 -->
+    <div class="card hide" id="level8" style="text-align:center">
+      <h2 style="border:none;padding:0">🎉 恭喜通关</h2>
+      <p>你已经慢学完「包」字的 <b>音、源、形、义、用</b>！</p>
+      <p style="color:#b83227;font-weight:bold;margin-top:6px">拆包达人 · 汉字探索者</p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+$('box').onclick=()=>{
+  $('box').classList.add('open');
+  setTimeout(()=>{$('main').classList.remove('hide');$('main').scrollIntoView({behavior:'smooth'});},600);
+};
+function speak(t,rate=0.8){
+  if(!window.speechSynthesis)return;
+  const u=new SpeechSynthesisUtterance(t);
+  u.lang='zh-CN';u.rate=rate;
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+
+/* 第一关 四声调大闯关 */
+function playToneAnim(tone){
+  const dot=$('toneDot');
+  dot.style.transition='none';
+  dot.style.left='8%';dot.style.top='50%';
+  void dot.offsetWidth;
+  dot.style.transition='left 1.5s ease, top 1.5s ease';
+  if(tone===1){dot.style.left='92%';dot.style.top='50%';}
+  if(tone===2){dot.style.left='92%';dot.style.top='15%';}
+  if(tone===3){dot.style.left='92%';dot.style.top='38%';dot.style.transition='left .75s ease, top .75s ease';setTimeout(()=>{dot.style.left='50%';dot.style.top='82%';},750);setTimeout(()=>{dot.style.left='92%';dot.style.top='38%';},1500);}
+  if(tone===4){dot.style.left='92%';dot.style.top='85%';}
+}
+const toneLabels=['一声','二声','三声','四声'];
+let currentTone=1;
+function playQuizTone(){
+  currentTone=Math.floor(Math.random()*4)+1;
+  speak(['包','薄','饱','抱'][currentTone-1],0.55);
+  $('smsg').textContent='🎧 听一听，这是第几声？';
+}
+toneLabels.forEach((lab,i)=>{
+  const b=document.createElement('button');b.className='btn ghost';b.textContent=lab;
+  b.onclick=()=>{
+    if(i+1===currentTone){
+      $('smsg').textContent=`✅ 答对啦！这是${lab}（${['bāo','báo','bǎo','bào'][i]}）。`;
+      speak(['包','薄','饱','抱'][i],0.5);
+      $('unlock2').classList.remove('hide');
+    }else{
+      $('smsg').textContent='❌ 再听一遍试试～';
+    }
+  };
+  $('quizToneOpts').appendChild(b);
+});
+playQuizTone();
+
+$('unlock2').onclick=()=>{$('level2').classList.remove('hide');$('unlock2').classList.add('hide');$('level2').scrollIntoView({behavior:'smooth'});};
+
+/* 第二关 真实图片演变（4张） */
+const svgs=[
+  `<img src="1.png" class="evo-svg" alt="甲骨文">`,
+  `<img src="2.png" class="evo-svg" alt="小篆">`,
+  `<img src="3.png" class="evo-svg" alt="隶书">`,
+  `<img src="4.png" class="evo-svg" alt="楷书">`
+];
+const evoInfo=[
+  ['甲骨文','像胎衣裹着胎儿，本义是“包裹”。'],
+  ['小篆','外框“勹”环抱，里面包住“巳”，字形变圆转。'],
+  ['隶书','笔画变平直，出现波磔，字形扁方。'],
+  ['楷书','今天的“包”，结构稳定，一直用到现代。']
+];
+let evoDone=0;
+evoInfo.forEach((it,idx)=>{
+  const d=document.createElement('div');d.className='evo-item';
+  d.style.animationDelay=(idx*0.15)+'s';
+  d.innerHTML=`<div class="evo-label">${it[0]}</div>${svgs[idx]}<div class="evo-desc">${it[1]}</div><div style="font-size:.72rem;color:#b83227;margin-top:4px">点击查看</div>`;
+  let opened=false;
+  d.onclick=()=>{
+    if(!opened){
+      opened=true;evoDone++;d.classList.add('done','show-desc');
+      speak(it[0],0.7);
+      $('evoMsg').textContent=`已探索 ${evoDone} / 4 个时期`;
+      if(evoDone===4)$('unlock3').classList.remove('hide');
+    } else d.classList.toggle('show-desc');
+  };
+  $('evoLine').appendChild(d);
+});
+$('unlock3').onclick=()=>{$('level3').classList.remove('hide');$('unlock3').classList.add('hide');$('level3').scrollIntoView({behavior:'smooth'});};
+
+/* 第三关 慢学5步 */
+const parts={
+'氵':{ch:'泡',steps:[
+'第一步看零件：左边是 <b>氵（三点水）</b>，代表水；右边是 <b>包</b>，提示读音。',
+'第二步懂意思：合起来“泡”，表示和水、气泡有关。',
+'第三步慢读：<b>pào</b>（第四声）。',
+'第四步组词：泡泡、水泡、泡茶、浸泡。',
+'第五步造句：小鱼在水里吐<span style="color:#b83227">泡泡</span>。'
+],words:['泡泡','水泡','泡茶','浸泡']},
+'饣':{ch:'饱',steps:[
+'第一步看零件：左边是 <b>饣（食字旁）</b>，代表食物；右边是 <b>包</b>。',
+'第二步懂意思：合起来“饱”，意思是吃足了。',
+'第三步慢读：<b>bǎo</b>（第三声）。',
+'第四步组词：吃饱、饱和、饱满。',
+'第五步造句：我吃<span style="color:#b83227">饱</span>了。'
+],words:['吃饱','饱和','饱满']},
+'扌':{ch:'抱',steps:[
+'第一步看零件：左边是 <b>扌（提手旁）</b>，代表手；右边是 <b>包</b>。',
+'第二步懂意思：合起来“抱”，用手臂围住。',
+'第三步慢读：<b>bào</b>（第四声）。',
+'第四步组词：拥抱、抱起、抱歉。',
+'第五步造句：妈妈<span style="color:#b83227">抱</span>着小宝宝。'
+],words:['拥抱','抱起','抱歉']},
+'⻊':{ch:'跑',steps:[
+'第一步看零件：左边是 <b>⻊（足字旁）</b>，代表脚；右边是 <b>包</b>。',
+'第二步懂意思：合起来“跑”，用脚快速移动。',
+'第三步慢读：<b>pǎo</b>（第三声）。',
+'第四步组词：跑步、奔跑、跑车。',
+'第五步造句：他在操场<span style="color:#b83227">跑</span>步。'
+],words:['跑步','奔跑','跑车']},
+'衤':{ch:'袍',steps:[
+'第一步看零件：左边是 <b>衤（衣字旁）</b>，代表衣服；右边是 <b>包</b>。',
+'第二步懂意思：合起来“袍”，长衣服。',
+'第三步慢读：<b>páo</b>（第二声）。',
+'第四步组词：长袍、旗袍、袍子。',
+'第五步造句：她穿了一件漂亮的旗<span style="color:#b83227">袍</span>。'
+],words:['长袍','旗袍','袍子']},
+'火':{ch:'炮',steps:[
+'第一步看零件：左边是 <b>火</b>，代表火；右边是 <b>包</b>。',
+'第二步懂意思：合起来“炮”，和火药爆炸有关。',
+'第三步慢读：<b>pào</b>（第四声）。',
+'第四步组词：鞭炮、大炮、炮火。',
+'第五步造句：过年时放鞭<span style="color:#b83227">炮</span>。'
+],words:['鞭炮','大炮','炮火']},
+'月':{ch:'胞',steps:[
+'第一步看零件：左边是 <b>月（肉月旁）</b>，代表身体；右边是 <b>包</b>。',
+'第二步懂意思：合起来“胞”，和生物体细胞有关。',
+'第三步慢读：<b>bāo</b>（第一声）。',
+'第四步组词：细胞、同胞、胞衣。',
+'第五步造句：人体有很多<span style="color:#b83227">细胞</span>。'
+],words:['细胞','同胞','胞衣']}
+};
+let curPart=null,curStep=0,learnedSet=new Set();
+Object.keys(parts).forEach(k=>{
+  const d=document.createElement('div');d.className='chip';d.style.fontSize='1.3rem';d.textContent=k;
+  d.onclick=()=>{curPart=k;curStep=0;$('lessonArea').classList.remove('hide');renderStep();};
+  $('rads').appendChild(d);
+});
+function renderStep(){
+  const info=parts[curPart];
+  $('stepView').innerHTML=`<div class="step-badge">第 ${curStep+1} 步 / 共 5 步</div>
+    <div class="combo-big">${info.ch}</div>
+    <p class="tip">${info.steps[curStep]}</p>
+    ${curStep===2?`<button class="btn blue" onclick="speak('${info.ch}',0.5)">🔊 慢速读</button>`:''}
+    ${curStep===3?`<div class="row" style="justify-content:center;margin-top:8px">${info.words.map(w=>`<div class="chip" onclick="speak('${w}',0.7)">${w}</div>`).join('')}</div>`:''}`;
+  $('prevStep').style.visibility=curStep===0?'hidden':'visible';
+  $('nextStep').textContent=curStep===4?'完成这个字 ✓':'下一步 ➡️';
+  if(curStep===2||curStep===4)speak(info.ch,0.55);
+}
+$('prevStep').onclick=()=>{if(curStep>0){curStep--;renderStep();}};
+$('nextStep').onclick=()=>{
+  if(curStep<4){curStep++;renderStep();}
+  else{
+    learnedSet.add(curPart);
+    $('partMsg').textContent=`已慢学 ${learnedSet.size} 个字族`;
+    $('lessonArea').classList.add('hide');
+    if(learnedSet.size>=3)$('unlock4').classList.remove('hide');
+  }
+};
+$('unlock4').onclick=()=>{$('level4').classList.remove('hide');$('unlock4').classList.add('hide');$('level4').scrollIntoView({behavior:'smooth'});};
+
+/* 第四关 义与用 */
+const data={
+things:{label:'🎒 实物包',words:['书包','背包','钱包','红包','皮包','面包','药包'],sents:[
+['我把课本放进<span>书包</span>里。','I put textbooks into my schoolbag.'],
+['过年时长辈给我<span>红包</span>。','Elders give me red envelopes.'],
+['早餐我吃了一个<span>面包</span>。','I ate bread for breakfast.'],
+['出门要记得带<span>钱包</span>。','Bring your wallet when going out.']]},
+actions:{label:'✋ 动作包',words:['包装','打包','包裹','包书皮','包饺子'],sents:[
+['服务员，请帮我把菜<span>打包</span>。','Please pack up the food.'],
+['妈妈正在厨房<span>包饺子</span>。','Mom is making dumplings.'],
+['他用漂亮的纸<span>包装</span>礼物。','He wrapped the gift.'],
+['新学期我给课本<span>包书皮</span>。','I covered my textbooks.']]},
+abstract:{label:'🌊 抽象包',words:['包括','包含','包容','承包','包办'],sents:[
+['这次旅行费用<span>包括</span>机票和酒店。','The trip cost includes flights and hotel.'],
+['大海能<span>包容</span>百川，所以显得辽阔。','The sea embraces all rivers.'],
+['这家公司<span>承包</span>了修路工程。','The company contracted the road.'],
+['这个套餐<span>包含</span>一杯饮料。','This set meal includes a drink.']]},
+measure:{label:'🍬 量词包',words:['一包糖','一包纸巾','两包茶叶','一包薯片'],sents:[
+['奶奶递给我一<span>包</span>红枣。','Grandma gave me dates.'],
+['我买了一<span>包</span>薯片当零食。','I bought potato chips.'],
+['桌上放着两<span>包</span>茶叶。','There are two packets of tea.'],
+['书包里有一<span>包</span>纸巾。','There is a pack of tissues.']]}
+};
+let curTab='things',viewedTabs=new Set();
+function renderTab(){
+  const d=data[curTab];
+  $('panel').innerHTML=`<div class="row" style="margin:8px 0">${d.words.map(w=>`<div class="chip" onclick="speak('${w}',0.75)">${w}</div>`).join('')}</div>
+  ${d.sents.map(s=>`<div class="sent">${s[0]}<div class="en">${s[1]}</div></div>`).join('')}`;
+}
+Object.keys(data).forEach(k=>{
+  const b=document.createElement('button');b.className='btn gold';b.textContent=data[k].label;
+  b.onclick=()=>{
+    curTab=k;renderTab();
+    viewedTabs.add(k);$('tabMsg').textContent=`已探索分类 ${viewedTabs.size} / 4`;
+    if(viewedTabs.size>=4)$('unlock5').classList.remove('hide');
+  };
+  $('tabs').appendChild(b);
+});
+renderTab();
+$('unlock5').onclick=()=>{$('level5').classList.remove('hide');$('unlock5').classList.add('hide');$('level5').scrollIntoView({behavior:'smooth'});};
+
+/* 第五关 造句 */
+const tasks=[
+{ans:['我','把','课本','包好','放进','书包'],dis:['面包','跑']},
+{ans:['这','一包','薯片','很好吃'],dis:['书包','拥抱']},
+{ans:['大海','能','包容','很多','河流'],dis:['打包','红包']}
+];
+let ti=0,sel=[],doneSent=new Set();
+function renderS(){
+  const t=tasks[ti];sel=[];$('sentMsg').textContent='';$('ans').innerHTML='';
+  $('sprompt').textContent='请把词卡按顺序拼成一句通顺的话：';
+  const all=[...t.ans,...t.dis].sort(()=>Math.random()-.5);$('bank').innerHTML='';
+  all.forEach(w=>{
+    const b=document.createElement('div');b.className='tok';b.textContent=w;
+    b.onclick=()=>{
+      b.classList.add('used');sel.push(w);
+      const a=document.createElement('div');a.className='tok';a.textContent=w;
+      a.onclick=()=>{a.remove();sel.splice(sel.indexOf(w),1);b.classList.remove('used');};
+      $('ans').appendChild(a);
+    };
+    $('bank').appendChild(b);
+  });
+}
+function checkSent(){
+  const t=tasks[ti];
+  if(sel.join('')===t.ans.join('')){
+    $('sentMsg').textContent='✅ 拼对啦！跟读：'+t.ans.join('');
+    speak(t.ans.join(''),0.75);
+    doneSent.add(ti);
+    if(doneSent.size>=2)$('unlock6').classList.remove('hide');
+  }else $('sentMsg').textContent='❌ 顺序不对，点回答区的词可撤回重排。';
+}
+function nextSent(){ti=(ti+1)%tasks.length;renderS();}
+renderS();
+$('unlock6').onclick=()=>{$('level6').classList.remove('hide');$('unlock6').classList.add('hide');$('level6').scrollIntoView({behavior:'smooth'});};
+
+/* 第六关 测验 */
+const quizWords=['书包','面包','红包'];
+let quizIdx=0;
+function renderQuiz(){
+  const ans=quizWords[quizIdx];
+  $('quizMsg').textContent='';
+  const opts=[...quizWords].sort(()=>Math.random()-.5);
+  $('quizOptions').innerHTML=opts.map(w=>`<div class="chip" style="font-size:1.1rem">${w}</div>`).join('');
+  $('quizOptions').querySelectorAll('.chip').forEach(c=>{
+    c.onclick=()=>{
+      if(c.textContent===ans){
+        $('quizMsg').textContent='✅ 选对啦！'+ans;
+        speak(ans,0.75);
+        quizIdx++;
+        if(quizIdx>=2)$('unlock7').classList.remove('hide');
+        else setTimeout(renderQuiz,900);
+      }else $('quizMsg').textContent='❌ 再听听语音，选另一个试试～';
+    };
+  });
+}
+$('quizSpeak').onclick=()=>speak(quizWords[quizIdx],0.65);
+renderQuiz();
+$('unlock7').onclick=()=>{$('level7').classList.remove('hide');$('unlock7').classList.add('hide');$('level7').scrollIntoView({behavior:'smooth'});};
+
+/* 第七关 积木小铺 */
+let built=new Set();
+function markBuild(k){
+  built.add(k);
+  $('flipMsg').textContent=`已完成 ${built.size} / 2 组积木拼搭`;
+  if(built.size>=2)$('unlock8').classList.remove('hide');
+}
+$('unlock8').onclick=()=>{$('level8').classList.remove('hide');$('unlock8').classList.add('hide');$('level8').scrollIntoView({behavior:'smooth'});};
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+我的意思是 一到四声都要有 就是先系统性的一到四声 然后最后混合在一起
+
+
+
+
+完全明白！第一关重新设计为“四声调系统学习 + 综合听辨”两段式：
+1. 系统学一到四声：先依次展示 一声平 → 二声升 → 三声拐 → 四声降，每个都有声调轨迹、慢速发音，学完一个才解锁下一个。
+2. 声调滑梯动画：小球按对应声调轨迹运动。
+3. 最后混合听辨：四声全部学完后，随机播放某一个声调，让学生从四个声调里选，真正检验掌握程度。
+下面是完整代码，全选复制覆盖保存 index.html（4张演变图放同文件夹）：
+html
+
+
+复制
+
+
+下载
+
+
+运行
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>汉字拆包奇遇记 · 包 (bāo)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:"KaiTi","STKaiti","PingFang SC","Microsoft YaHei",serif;
+  background:#f6ecd6;color:#2b2b2b;min-height:100vh;overflow-x:hidden;padding:18px;position:relative;
+}
+.bg-layer{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bg-paper{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255,255,255,.85), transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(212,160,23,.16), transparent 45%),
+    repeating-linear-gradient(0deg, rgba(180,150,100,.04) 0px, rgba(180,150,100,.04) 1px, transparent 1px, transparent 4px),
+    repeating-linear-gradient(90deg, rgba(180,150,100,.04) 0px, rgba(180,150,100,.04) 1px, transparent 1px, transparent 4px),
+    linear-gradient(160deg,#fdfaf2,#f3e8d0 55%,#e8d8b8);
+  animation:paperBreath 14s ease-in-out infinite alternate;
+}
+@keyframes paperBreath{from{filter:brightness(1)}to{filter:brightness(1.04)}}
+.ink-blob{position:absolute;border-radius:50%;filter:blur(65px);opacity:.34;animation:blobMove 24s ease-in-out infinite alternate}
+.ink-blob.b1{width:420px;height:420px;background:#8c7a5b;top:-120px;left:-100px}
+.ink-blob.b2{width:520px;height:520px;background:#c9973b;bottom:-160px;right:-140px;animation-duration:30s;animation-delay:-6s}
+.ink-blob.b3{width:300px;height:300px;background:#b83227;top:40%;left:60%;opacity:.13;animation-duration:20s;animation-delay:-3s}
+@keyframes blobMove{0%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,-30px) scale(1.1)}100%{transform:translate(-20px,40px) scale(.96)}}
+.cloud{position:absolute;height:100px;width:360px;background:radial-gradient(ellipse,#fffdf7cc,transparent 70%);filter:blur(10px);animation:drift 32s linear infinite alternate}
+.cloud.c1{top:10%;left:-12%}.cloud.c2{top:55%;right:-18%;animation-duration:40s;animation-delay:-8s}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(90px)}}
+.petal{position:absolute;top:-10vh;font-size:24px;opacity:.7;animation:fall linear infinite;filter:drop-shadow(0 2px 4px rgba(0,0,0,.1))}
+@keyframes fall{0%{transform:translateY(-10vh) rotate(0deg)}50%{transform:translateY(50vh) rotate(180deg) translateX(35px)}100%{transform:translateY(110vh) rotate(360deg) translateX(-25px)}}
+.bird{position:absolute;font-size:18px;opacity:.45;animation:fly 36s linear infinite}
+@keyframes fly{0%{transform:translate(-10vw,20vh)}50%{transform:translate(50vw,10vh)}100%{transform:translate(110vw,25vh)}}
+.mountains{position:fixed;bottom:0;left:0;width:100%;height:170px;z-index:0;opacity:.38;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 180'%3E%3Cpath d='M0 180 Q120 50 240 120 T480 90 T720 130 T960 70 T1200 100 L1200 180 Z' fill='%238c7a5b'/%3E%3Cpath d='M0 180 Q180 90 360 140 T720 110 T1080 140 L1200 120 L1200 180 Z' fill='%236b5a3e' opacity='.55'/%3E%3C/svg%3E") no-repeat bottom/cover;
+}
+.wrap{position:relative;z-index:2;max-width:960px;margin:auto}
+header{text-align:center;margin-bottom:20px}
+h1{font-size:2.3rem;color:#b83227;letter-spacing:5px;text-shadow:1px 2px 0 #fff}
+.sub{color:#7a6a53;margin-top:6px;font-size:.96rem}
+.card{background:rgba(255,253,246,.92);backdrop-filter:blur(5px);border:1px solid #dcc8a4;border-radius:22px;padding:22px;margin-bottom:18px;box-shadow:0 10px 28px rgba(120,90,30,.12);transition:.3s}
+.card:hover{box-shadow:0 14px 36px rgba(120,90,30,.18)}
+h2{font-size:1.2rem;color:#b83227;border-left:6px solid #b83227;padding-left:12px;margin-bottom:14px}
+.box-wrap{text-align:center;padding:14px}
+.box{width:160px;height:160px;margin:8px auto 16px;border-radius:30px;background:linear-gradient(145deg,#e4c07a,#c9973b);color:#fff;font-size:3.8rem;font-weight:bold;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 16px 34px rgba(160,110,20,.4);animation:pulseBox 2.4s ease-in-out infinite;transition:.25s;user-select:none}
+.box:hover{transform:scale(1.07) rotate(-2deg)}
+@keyframes pulseBox{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.box.open{animation:burst .7s ease forwards}
+@keyframes burst{0%{transform:scale(1)}50%{transform:scale(1.25) rotate(10deg);box-shadow:0 0 60px #d4a017}100%{transform:scale(.8);opacity:.1}}
+.hide{display:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{background:#b83227;color:#fff;border:0;border-radius:999px;padding:9px 20px;font-size:.95rem;cursor:pointer;transition:.2s;font-family:inherit}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(184,50,39,.28)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.blue{background:#2c7da0}.btn.gold{background:#c9973b}
+.btn.ghost{background:#fff;color:#b83227;border:1px solid #b83227}
+.big{font-size:4.6rem;cursor:pointer;line-height:1;transition:.2s}
+.big:hover{transform:scale(1.08)}
+.bub{width:70px;height:70px;border-radius:50%;border:2px solid #8ecae6;background:radial-gradient(circle at 30% 30%,#fff,#d6effc);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.08rem;transition:.28s;user-select:none}
+.bub:hover{transform:scale(1.12)}
+.bub.pop{transform:scale(0);opacity:0}
+.evo-timeline{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:10px 0}
+.evo-item{flex:1;min-width:140px;max-width:180px;background:#fffdf8;border:1px solid #d8c39a;border-radius:16px;padding:14px 10px;text-align:center;cursor:pointer;transition:.3s;animation:fadeUp .5s ease both;position:relative}
+.evo-item:hover{transform:translateY(-6px);border-color:#b83227;box-shadow:0 10px 22px rgba(184,50,39,.15)}
+.evo-item.done{border-color:#2e8b57;background:#f4fbf6}
+.evo-svg{width:74px;height:74px;margin:6px auto;object-fit:contain;display:block}
+.evo-label{font-size:.82rem;color:#7a6a53;font-weight:bold}
+.evo-desc{font-size:.78rem;color:#666;margin-top:6px;line-height:1.5;display:none}
+.evo-item.show-desc .evo-desc{display:block;animation:fadeUp .4s}
+.evo-item::after{content:"→";position:absolute;right:-14px;top:50%;transform:translateY(-50%);color:#c9973b;font-size:1.2rem}
+.evo-item:last-child::after{display:none}
+@media(max-width:700px){.evo-item::after{display:none}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.part-card{border:2px dashed #c9973b;border-radius:16px;padding:18px;text-align:center;animation:fadeUp .4s ease;background:#fffdf8}
+.combo-big{font-size:2.8rem;color:#b83227;font-weight:bold;margin:8px 0;animation:bounceIn .6s}
+@keyframes bounceIn{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+.step-badge{display:inline-block;background:#b83227;color:#fff;border-radius:999px;padding:2px 12px;font-size:.8rem;margin-bottom:8px}
+.chip{background:#fff;border:1px solid #d8c39a;border-radius:999px;padding:7px 14px;cursor:pointer;transition:.2s;font-size:.95rem;user-select:none}
+.chip:hover{background:#fdf0d5;transform:scale(1.05)}
+.sent{background:#fff;border-left:4px solid #c9973b;padding:10px 14px;border-radius:10px;margin:8px 0;box-shadow:0 2px 8px rgba(0,0,0,.03);animation:fadeUp .4s}
+.en{color:#7a6a53;font-size:.86rem;margin-top:4px}
+.tok{border:1px solid #2c7da0;color:#2c7da0;background:#fff;border-radius:10px;padding:7px 12px;cursor:pointer;font-size:.95rem;user-select:none}
+.tok.used{opacity:.25;pointer-events:none}
+.ans{min-height:50px;border:2px dashed #2c7da0;border-radius:12px;padding:8px;display:flex;gap:8px;flex-wrap:wrap;background:#f4fbff;margin:10px 0}
+.ans .tok{background:#2c7da0;color:#fff}
+.msg{font-weight:bold;color:#2e8b57;margin-top:8px;min-height:24px}
+.tip{color:#7a6a53;font-size:.9rem;line-height:1.6}
+.tone-card{cursor:pointer;border:2px solid #d8c39a;background:#fff;border-radius:14px;padding:12px 16px;text-align:center;transition:.25s;min-width:110px}
+.tone-card:hover{transform:translateY(-4px)}
+.tone-card.active{border-color:#b83227;box-shadow:0 0 0 3px rgba(184,50,39,.15)}
+.tone-card.learned{border-color:#2e8b57;background:#f4fbf6}
+</style>
+</head>
+<body>
+<div class="bg-layer">
+  <div class="bg-paper"></div>
+  <div class="ink-blob b1"></div><div class="ink-blob b2"></div><div class="ink-blob b3"></div>
+  <div class="cloud c1"></div><div class="cloud c2"></div>
+  <span class="petal" style="left:6%;animation-duration:14s">🌸</span>
+  <span class="petal" style="left:24%;animation-duration:19s;animation-delay:-4s">🍃</span>
+  <span class="petal" style="left:46%;animation-duration:16s;animation-delay:-7s">🌸</span>
+  <span class="petal" style="left:70%;animation-duration:21s;animation-delay:-2s">🍃</span>
+  <span class="petal" style="left:88%;animation-duration:18s;animation-delay:-9s">🌸</span>
+  <span class="bird" style="animation-delay:-5s">🕊️</span>
+  <span class="bird" style="animation-delay:-18s;top:10%">🕊️</span>
+</div>
+<div class="mountains"></div>
+
+<div class="wrap">
+  <header>
+    <h1>汉字拆包奇遇记</h1>
+    <div class="sub">零基础慢学 · 汉字「包 bāo」的音、源、形、义、用</div>
+  </header>
+
+  <div class="card box-wrap">
+    <div class="box" id="box">包</div>
+    <p style="color:#7a6a53">点击神秘礼包，一步步慢慢解锁</p>
+  </div>
+
+  <div id="main" class="hide">
+
+    <!-- 第一关 四声调系统学+混合听辨 -->
+    <div class="card" id="level1">
+      <h2>第一关 · 音：先学四声，再混合听辨</h2>
+      <p class="tip">先依次点开四个声调卡片，每个都听慢速发音、看声调滑梯。全部学完后再挑战混合听音游戏。</p>
+
+      <!-- 四声卡 -->
+      <div class="row" id="toneCards" style="justify-content:center;margin:12px 0"></div>
+
+      <!-- 声调滑梯 -->
+      <div style="background:#fffdf8;border:2px dashed #c9973b;border-radius:16px;padding:16px;text-align:center;margin-bottom:14px">
+        <p style="font-weight:bold;color:#7a6a53;margin-bottom:8px">🎵 声调滑梯：看小球按声调走</p>
+        <div style="height:80px;position:relative;background:linear-gradient(90deg,#fdf0d5,#fff);border-radius:10px;overflow:hidden">
+          <div id="toneHint" style="position:absolute;left:12px;top:8px;font-size:.8rem;color:#888"></div>
+          <div id="toneDot" style="position:absolute;left:8%;top:50%;width:18px;height:18px;background:#b83227;border-radius:50%;transform:translate(-50%,-50%);transition:left 1.4s ease, top 1.4s ease;"></div>
+        </div>
+        <div class="msg" id="toneMsg">请点上面的声调卡片学习</div>
+      </div>
+
+      <!-- 混合听辨区，四声学完后显示 -->
+      <div id="mixGame" class="hide" style="background:#fffdf8;border:2px dashed #c9973b;border-radius:16px;padding:16px;text-align:center">
+        <p style="font-weight:bold;color:#7a6a53;margin-bottom:8px">🎯 混合听辨：听一听，这是第几声？</p>
+        <button class="btn blue" id="playQuiz" onclick="playQuizTone()">🔊 播放语音</button>
+        <div class="row" id="quizToneOpts" style="justify-content:center;margin-top:12px"></div>
+        <div class="msg" id="smsg"></div>
+      </div>
+
+      <button class="btn gold hide" id="unlock2" style="margin-top:14px">✅ 第一关完成，进入第二关：字的演变 ➡️</button>
+    </div>
+
+    <!-- 第二关 演变 -->
+    <div class="card hide" id="level2">
+      <h2>第二关 · 源：汉字「包」的演变过程</h2>
+      <p class="tip">“包”最初像胎衣裹着胎儿。请依次点击下面每一张卡片，看字形变化，全部点完才能过关：</p>
+      <div class="evo-timeline" id="evoLine"></div>
+      <div class="msg" id="evoMsg">已探索 0 / 4 个时期</div>
+      <button class="btn gold hide" id="unlock3">✅ 演变看完啦，进入第三关：形旁声旁 ➡️</button>
+    </div>
+
+    <!-- 第三关 字族慢学 -->
+    <div class="card hide" id="level3">
+      <h2>第三关 · 形：形旁 + 声旁「包」拼新字</h2>
+      <p class="tip">慢学模式：每个字分 <b>5 步</b>（看零件→解释→慢读→组词→造句）。先点一个形旁：</p>
+      <div class="row" id="rads" style="margin:12px 0"></div>
+      <div id="lessonArea" class="part-card hide">
+        <div id="stepView"></div>
+        <div class="row" style="justify-content:center;margin-top:14px">
+          <button class="btn ghost" id="prevStep">上一步</button>
+          <button class="btn" id="nextStep">下一步 ➡️</button>
+        </div>
+      </div>
+      <div class="msg" id="partMsg"></div>
+      <button class="btn gold hide" id="unlock4">✅ 完成 3 个字族探索，进入第四关：义与用 ➡️</button>
+    </div>
+
+    <!-- 第四关 义与用 -->
+    <div class="card hide" id="level4">
+      <h2>第四关 · 义与用：百变「包」掌柜</h2>
+      <p class="tip">请把四个分类都点开看一遍词卡和例句，慢慢读：</p>
+      <div class="row" id="tabs" style="margin:12px 0"></div>
+      <div id="panel"></div>
+      <div class="msg" id="tabMsg">已探索分类 0 / 4</div>
+      <button class="btn gold hide" id="unlock5">✅ 分类看完，进入第五关：造句拼图 ➡️</button>
+    </div>
+
+    <!-- 第五关 造句 -->
+    <div class="card hide" id="level5">
+      <h2>第五关 · 造句拼图</h2>
+      <p id="sprompt" class="tip" style="font-weight:bold"></p>
+      <div class="ans" id="ans"></div>
+      <div class="row" id="bank" style="margin:10px 0"></div>
+      <div class="row">
+        <button class="btn" onclick="checkSent()">✅ 检查句子</button>
+        <button class="btn blue" onclick="nextSent()">下一句 ➡️</button>
+      </div>
+      <div class="msg" id="sentMsg"></div>
+      <button class="btn gold hide" id="unlock6">✅ 造句完成，进入第六关：小测验 ➡️</button>
+    </div>
+
+    <!-- 第六关 测验 -->
+    <div class="card hide" id="level6">
+      <h2>第六关 · 小测验：听音选字</h2>
+      <p class="tip">听语音，选出对应的词卡，测测学会了没：</p>
+      <div class="row" style="margin:10px 0">
+        <button class="btn blue" id="quizSpeak">🔊 播放语音</button>
+      </div>
+      <div class="row" id="quizOptions"></div>
+      <div class="msg" id="quizMsg"></div>
+      <button class="btn gold hide" id="unlock7">✅ 测验通过，进入第七关：汉字积木小铺 ➡️</button>
+    </div>
+
+    <!-- 第七关 积木小铺 -->
+    <div class="card hide" id="level7">
+      <h2>第七关 · 汉字积木小铺：拼一拼，找不同</h2>
+      <p class="tip">汉字像积木！有的积木能拆开理解，有的必须合在一起才有意思。慢慢点下面的积木，看看能拼出什么：</p>
+
+      <div style="background:#fffdf8;border:2px dashed #c9973b;border-radius:16px;padding:16px;text-align:center;margin:12px 0">
+        <p style="font-weight:bold;color:#7a6a53">🧩 第一组：能拆开拼的</p>
+        <div class="row" style="justify-content:center;margin:10px 0">
+          <button class="btn ghost" onclick="speak('书',0.7)">书 (book)</button>
+          <span style="font-size:1.4rem;color:#b83227">+</span>
+          <button class="btn ghost" onclick="speak('包',0.7)">包 (bag)</button>
+          <span style="font-size:1.4rem;color:#b83227">=</span>
+          <button class="btn" onclick="speak('书包',0.65);markBuild('A')">书包 (schoolbag)</button>
+        </div>
+        <p class="tip">“书包”就是装书的包，拆开都认识！</p>
+      </div>
+
+      <div style="background:#fffdf8;border:2px dashed #c9973b;border-radius:16px;padding:16px;text-align:center;margin:12px 0">
+        <p style="font-weight:bold;color:#7a6a53">🧩 第二组：合起来才懂</p>
+        <div class="row" style="justify-content:center;margin:10px 0">
+          <button class="btn ghost" onclick="speak('巧',0.7)">巧</button>
+          <span style="font-size:1.4rem;color:#b83227">+</span>
+          <button class="btn ghost" onclick="speak('克',0.7)">克</button>
+          <span style="font-size:1.4rem;color:#b83227">+</span>
+          <button class="btn ghost" onclick="speak('力',0.7)">力</button>
+          <span style="font-size:1.4rem;color:#b83227">=</span>
+          <button class="btn" onclick="speak('巧克力',0.6);markBuild('B')">巧克力 (chocolate)</button>
+        </div>
+        <p class="tip">“巧克力”是声音借过来的词，拆开“巧、克、力”跟巧克力没关系，必须三个字合在一起才算一个意思！</p>
+      </div>
+
+      <div class="msg" id="flipMsg">已完成 0 / 2 组积木拼搭</div>
+      <button class="btn gold hide" id="unlock8">✅ 拼搭完成，通关领证书 ➡️</button>
+    </div>
+
+    <!-- 通关 -->
+    <div class="card hide" id="level8" style="text-align:center">
+      <h2 style="border:none;padding:0">🎉 恭喜通关</h2>
+      <p>你已经慢学完「包」字的 <b>音、源、形、义、用</b>！</p>
+      <p style="color:#b83227;font-weight:bold;margin-top:6px">拆包达人 · 汉字探索者</p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+$('box').onclick=()=>{
+  $('box').classList.add('open');
+  setTimeout(()=>{$('main').classList.remove('hide');$('main').scrollIntoView({behavior:'smooth'});},600);
+};
+function speak(t,rate=0.8){
+  if(!window.speechSynthesis)return;
+  const u=new SpeechSynthesisUtterance(t);
+  u.lang='zh-CN';u.rate=rate;
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+
+/* ===== 第一关：先系统学四声，再混合听辨 ===== */
+const toneData=[
+  {tone:1, pinyin:'bāo', word:'包', desc:'一声 平（像走平路）', path:'M10 50 L90 50', toLeft:'92%', toTop:'50%'},
+  {tone:2, pinyin:'báo', word:'薄', desc:'二声 升（像上坡）', path:'M10 70 Q50 40 90 15', toLeft:'92%', toTop:'15%'},
+  {tone:3, pinyin:'bǎo', word:'饱', desc:'三声 拐（先降后升）', path:'M10 30 Q50 80 90 30', toLeft:'92%', toTop:'30%'},
+  {tone:4, pinyin:'bào', word:'抱', desc:'四声 降（像下坡）', path:'M10 15 Q50 40 90 80', toLeft:'92%', toTop:'80%'}
+];
+let learnedTones=new Set();
+
+toneData.forEach(item=>{
+  const d=document.createElement('div');
+  d.className='tone-card';
+  d.dataset.tone=item.tone;
+  d.innerHTML=`
+    <svg width="84" height="40" viewBox="0 0 100 60">
+      <path d="${item.path}" stroke="#b83227" stroke-width="5" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div style="font-size:1.2rem;font-weight:bold;color:#b83227">${item.pinyin}</div>
+    <div style="font-size:.78rem;color:#888">${item.desc}</div>
+  `;
+  d.onclick=()=>{
+    document.querySelectorAll('.tone-card').forEach(c=>c.classList.remove('active'));
+    d.classList.add('active','learned');
+    $('toneHint').textContent=item.desc;
+    $('toneMsg').textContent=`正在学习：${item.pinyin}（${item.word}）`;
+    speak(item.word,0.5);
+    playTonePath(item.tone);
+    learnedTones.add(item.tone);
+    if(learnedTones.size===4){
+      $('mixGame').classList.remove('hide');
+      $('toneMsg').textContent='✅ 四个声调都学完啦，下面挑战混合听辨！';
+    }
+  };
+  $('toneCards').appendChild(d);
+});
+
+function playTonePath(tone){
+  const dot=$('toneDot');
+  dot.style.transition='none';
+  dot.style.left='8%';dot.style.top='50%';
+  void dot.offsetWidth;
+  dot.style.transition='left 1.4s ease, top 1.4s ease';
+  if(tone===1){dot.style.left='92%';dot.style.top='50%';}
+  if(tone===2){dot.style.left='92%';dot.style.top='15%';}
+  if(tone===3){
+    dot.style.left='50%';dot.style.top='80%';
+    setTimeout(()=>{dot.style.left='92%';dot.style.top='30%';},700);
+  }
+  if(tone===4){dot.style.left='92%';dot.style.top='80%';}
+}
+
+let currentQuizTone=1;
+function playQuizTone(){
+  currentQuizTone=Math.floor(Math.random()*4)+1;
+  const word=['包','薄','饱','抱'][currentQuizTone-1];
+  speak(word,0.5);
+  $('smsg').textContent='🎧 仔细听，这是第几声？';
+}
+toneData.forEach(item=>{
+  const b=document.createElement('button');
+  b.className='btn ghost';
+  b.textContent=`${item.tone}声 ${item.pinyin}`;
+  b.onclick=()=>{
+    if(item.tone===currentQuizTone){
+      $('smsg').textContent=`✅ 答对啦！这是第${item.tone}声 ${item.pinyin}。`;
+      speak(item.word,0.5);
+      $('unlock2').classList.remove('hide');
+    }else{
+      $('smsg').textContent='❌ 再听一遍试试～';
+    }
+  };
+  $('quizToneOpts').appendChild(b);
+});
+playQuizTone();
+
+$('unlock2').onclick=()=>{$('level2').classList.remove('hide');$('unlock2').classList.add('hide');$('level2').scrollIntoView({behavior:'smooth'});};
+
+/* 第二关 真实图片演变（4张） */
+const svgs=[
+  `<img src="1.png" class="evo-svg" alt="甲骨文">`,
+  `<img src="2.png" class="evo-svg" alt="小篆">`,
+  `<img src="3.png" class="evo-svg" alt="隶书">`,
+  `<img src="4.png" class="evo-svg" alt="楷书">`
+];
+const evoInfo=[
+  ['甲骨文','像胎衣裹着胎儿，本义是“包裹”。'],
+  ['小篆','外框“勹”环抱，里面包住“巳”，字形变圆转。'],
+  ['隶书','笔画变平直，出现波磔，字形扁方。'],
+  ['楷书','今天的“包”，结构稳定，一直用到现代。']
+];
+let evoDone=0;
+evoInfo.forEach((it,idx)=>{
+  const d=document.createElement('div');d.className='evo-item';
+  d.style.animationDelay=(idx*0.15)+'s';
+  d.innerHTML=`<div class="evo-label">${it[0]}</div>${svgs[idx]}<div class="evo-desc">${it[1]}</div><div style="font-size:.72rem;color:#b83227;margin-top:4px">点击查看</div>`;
+  let opened=false;
+  d.onclick=()=>{
+    if(!opened){
+      opened=true;evoDone++;d.classList.add('done','show-desc');
+      speak(it[0],0.7);
+      $('evoMsg').textContent=`已探索 ${evoDone} / 4 个时期`;
+      if(evoDone===4)$('unlock3').classList.remove('hide');
+    } else d.classList.toggle('show-desc');
+  };
+  $('evoLine').appendChild(d);
+});
+$('unlock3').onclick=()=>{$('level3').classList.remove('hide');$('unlock3').classList.add('hide');$('level3').scrollIntoView({behavior:'smooth'});};
+
+/* 第三关 慢学5步 */
+const parts={
+'氵':{ch:'泡',steps:[
+'第一步看零件：左边是 <b>氵（三点水）</b>，代表水；右边是 <b>包</b>，提示读音。',
+'第二步懂意思：合起来“泡”，表示和水、气泡有关。',
+'第三步慢读：<b>pào</b>（第四声）。',
+'第四步组词：泡泡、水泡、泡茶、浸泡。',
+'第五步造句：小鱼在水里吐<span style="color:#b83227">泡泡</span>。'
+],words:['泡泡','水泡','泡茶','浸泡']},
+'饣':{ch:'饱',steps:[
+'第一步看零件：左边是 <b>饣（食字旁）</b>，代表食物；右边是 <b>包</b>。',
+'第二步懂意思：合起来“饱”，意思是吃足了。',
+'第三步慢读：<b>bǎo</b>（第三声）。',
+'第四步组词：吃饱、饱和、饱满。',
+'第五步造句：我吃<span style="color:#b83227">饱</span>了。'
+],words:['吃饱','饱和','饱满']},
+'扌':{ch:'抱',steps:[
+'第一步看零件：左边是 <b>扌（提手旁）</b>，代表手；右边是 <b>包</b>。',
+'第二步懂意思：合起来“抱”，用手臂围住。',
+'第三步慢读：<b>bào</b>（第四声）。',
+'第四步组词：拥抱、抱起、抱歉。',
+'第五步造句：妈妈<span style="color:#b83227">抱</span>着小宝宝。'
+],words:['拥抱','抱起','抱歉']},
+'⻊':{ch:'跑',steps:[
+'第一步看零件：左边是 <b>⻊（足字旁）</b>，代表脚；右边是 <b>包</b>。',
+'第二步懂意思：合起来“跑”，用脚快速移动。',
+'第三步慢读：<b>pǎo</b>（第三声）。',
+'第四步组词：跑步、奔跑、跑车。',
+'第五步造句：他在操场<span style="color:#b83227">跑</span>步。'
+],words:['跑步','奔跑','跑车']},
+'衤':{ch:'袍',steps:[
+'第一步看零件：左边是 <b>衤（衣字旁）</b>，代表衣服；右边是 <b>包</b>。',
+'第二步懂意思：合起来“袍”，长衣服。',
+'第三步慢读：<b>páo</b>（第二声）。',
+'第四步组词：长袍、旗袍、袍子。',
+'第五步造句：她穿了一件漂亮的旗<span style="color:#b83227">袍</span>。'
+],words:['长袍','旗袍','袍子']},
+'火':{ch:'炮',steps:[
+'第一步看零件：左边是 <b>火</b>，代表火；右边是 <b>包</b>。',
+'第二步懂意思：合起来“炮”，和火药爆炸有关。',
+'第三步慢读：<b>pào</b>（第四声）。',
+'第四步组词：鞭炮、大炮、炮火。',
+'第五步造句：过年时放鞭<span style="color:#b83227">炮</span>。'
+],words:['鞭炮','大炮','炮火']},
+'月':{ch:'胞',steps:[
+'第一步看零件：左边是 <b>月（肉月旁）</b>，代表身体；右边是 <b>包</b>。',
+'第二步懂意思：合起来“胞”，和生物体细胞有关。',
+'第三步慢读：<b>bāo</b>（第一声）。',
+'第四步组词：细胞、同胞、胞衣。',
+'第五步造句：人体有很多<span style="color:#b83227">细胞</span>。'
+],words:['细胞','同胞','胞衣']}
+};
+let curPart=null,curStep=0,learnedSet=new Set();
+Object.keys(parts).forEach(k=>{
+  const d=document.createElement('div');d.className='chip';d.style.fontSize='1.3rem';d.textContent=k;
+  d.onclick=()=>{curPart=k;curStep=0;$('lessonArea').classList.remove('hide');renderStep();};
+  $('rads').appendChild(d);
+});
+function renderStep(){
+  const info=parts[curPart];
+  $('stepView').innerHTML=`<div class="step-badge">第 ${curStep+1} 步 / 共 5 步</div>
+    <div class="combo-big">${info.ch}</div>
+    <p class="tip">${info.steps[curStep]}</p>
+    ${curStep===2?`<button class="btn blue" onclick="speak('${info.ch}',0.5)">🔊 慢速读</button>`:''}
+    ${curStep===3?`<div class="row" style="justify-content:center;margin-top:8px">${info.words.map(w=>`<div class="chip" onclick="speak('${w}',0.7)">${w}</div>`).join('')}</div>`:''}`;
+  $('prevStep').style.visibility=curStep===0?'hidden':'visible';
+  $('nextStep').textContent=curStep===4?'完成这个字 ✓':'下一步 ➡️';
+  if(curStep===2||curStep===4)speak(info.ch,0.55);
+}
+$('prevStep').onclick=()=>{if(curStep>0){curStep--;renderStep();}};
+$('nextStep').onclick=()=>{
+  if(curStep<4){curStep++;renderStep();}
+  else{
+    learnedSet.add(curPart);
+    $('partMsg').textContent=`已慢学 ${learnedSet.size} 个字族`;
+    $('lessonArea').classList.add('hide');
+    if(learnedSet.size>=3)$('unlock4').classList.remove('hide');
+  }
+};
+$('unlock4').onclick=()=>{$('level4').classList.remove('hide');$('unlock4').classList.add('hide');$('level4').scrollIntoView({behavior:'smooth'});};
+
+/* 第四关 义与用 */
+const data={
+things:{label:'🎒 实物包',words:['书包','背包','钱包','红包','皮包','面包','药包'],sents:[
+['我把课本放进<span>书包</span>里。','I put textbooks into my schoolbag.'],
+['过年时长辈给我<span>红包</span>。','Elders give me red envelopes.'],
+['早餐我吃了一个<span>面包</span>。','I ate bread for breakfast.'],
+['出门要记得带<span>钱包</span>。','Bring your wallet when going out.']]},
+actions:{label:'✋ 动作包',words:['包装','打包','包裹','包书皮','包饺子'],sents:[
+['服务员，请帮我把菜<span>打包</span>。','Please pack up the food.'],
+['妈妈正在厨房<span>包饺子</span>。','Mom is making dumplings.'],
+['他用漂亮的纸<span>包装</span>礼物。','He wrapped the gift.'],
+['新学期我给课本<span>包书皮</span>。','I covered my textbooks.']]},
+abstract:{label:'🌊 抽象包',words:['包括','包含','包容','承包','包办'],sents:[
+['这次旅行费用<span>包括</span>机票和酒店。','The trip cost includes flights and hotel.'],
+['大海能<span>包容</span>百川，所以显得辽阔。','The sea embraces all rivers.'],
+['这家公司<span>承包</span>了修路工程。','The company contracted the road.'],
+['这个套餐<span>包含</span>一杯饮料。','This set meal includes a drink.']]},
+measure:{label:'🍬 量词包',words:['一包糖','一包纸巾','两包茶叶','一包薯片'],sents:[
+['奶奶递给我一<span>包</span>红枣。','Grandma gave me dates.'],
+['我买了一<span>包</span>薯片当零食。','I bought potato chips.'],
+['桌上放着两<span>包</span>茶叶。','There are two packets of tea.'],
+['书包里有一<span>包</span>纸巾。','There is a pack of tissues.']]}
+};
+let curTab='things',viewedTabs=new Set();
+function renderTab(){
+  const d=data[curTab];
+  $('panel').innerHTML=`<div class="row" style="margin:8px 0">${d.words.map(w=>`<div class="chip" onclick="speak('${w}',0.75)">${w}</div>`).join('')}</div>
+  ${d.sents.map(s=>`<div class="sent">${s[0]}<div class="en">${s[1]}</div></div>`).join('')}`;
+}
+Object.keys(data).forEach(k=>{
+  const b=document.createElement('button');b.className='btn gold';b.textContent=data[k].label;
+  b.onclick=()=>{
+    curTab=k;renderTab();
+    viewedTabs.add(k);$('tabMsg').textContent=`已探索分类 ${viewedTabs.size} / 4`;
+    if(viewedTabs.size>=4)$('unlock5').classList.remove('hide');
+  };
+  $('tabs').appendChild(b);
+});
+renderTab();
+$('unlock5').onclick=()=>{$('level5').classList.remove('hide');$('unlock5').classList.add('hide');$('level5').scrollIntoView({behavior:'smooth'});};
+
+/* 第五关 造句 */
+const tasks=[
+{ans:['我','把','课本','包好','放进','书包'],dis:['面包','跑']},
+{ans:['这','一包','薯片','很好吃'],dis:['书包','拥抱']},
+{ans:['大海','能','包容','很多','河流'],dis:['打包','红包']}
+];
+let ti=0,sel=[],doneSent=new Set();
+function renderS(){
+  const t=tasks[ti];sel=[];$('sentMsg').textContent='';$('ans').innerHTML='';
+  $('sprompt').textContent='请把词卡按顺序拼成一句通顺的话：';
+  const all=[...t.ans,...t.dis].sort(()=>Math.random()-.5);$('bank').innerHTML='';
+  all.forEach(w=>{
+    const b=document.createElement('div');b.className='tok';b.textContent=w;
+    b.onclick=()=>{
+      b.classList.add('used');sel.push(w);
+      const a=document.createElement('div');a.className='tok';a.textContent=w;
+      a.onclick=()=>{a.remove();sel.splice(sel.indexOf(w),1);b.classList.remove('used');};
+      $('ans').appendChild(a);
+    };
+    $('bank').appendChild(b);
+  });
+}
+function checkSent(){
+  const t=tasks[ti];
+  if(sel.join('')===t.ans.join('')){
+    $('sentMsg').textContent='✅ 拼对啦！跟读：'+t.ans.join('');
+    speak(t.ans.join(''),0.75);
+    doneSent.add(ti);
+    if(doneSent.size>=2)$('unlock6').classList.remove('hide');
+  }else $('sentMsg').textContent='❌ 顺序不对，点回答区的词可撤回重排。';
+}
+function nextSent(){ti=(ti+1)%tasks.length;renderS();}
+renderS();
+$('unlock6').onclick=()=>{$('level6').classList.remove('hide');$('unlock6').classList.add('hide');$('level6').scrollIntoView({behavior:'smooth'});};
+
+/* 第六关 测验 */
+const quizWords=['书包','面包','红包'];
+let quizIdx=0;
+function renderQuiz(){
+  const ans=quizWords[quizIdx];
+  $('quizMsg').textContent='';
+  const opts=[...quizWords].sort(()=>Math.random()-.5);
+  $('quizOptions').innerHTML=opts.map(w=>`<div class="chip" style="font-size:1.1rem">${w}</div>`).join('');
+  $('quizOptions').querySelectorAll('.chip').forEach(c=>{
+    c.onclick=()=>{
+      if(c.textContent===ans){
+        $('quizMsg').textContent='✅ 选对啦！'+ans;
+        speak(ans,0.75);
+        quizIdx++;
+        if(quizIdx>=2)$('unlock7').classList.remove('hide');
+        else setTimeout(renderQuiz,900);
+      }else $('quizMsg').textContent='❌ 再听听语音，选另一个试试～';
+    };
+  });
+}
+$('quizSpeak').onclick=()=>speak(quizWords[quizIdx],0.65);
+renderQuiz();
+$('unlock7').onclick=()=>{$('level7').classList.remove('hide');$('unlock7').classList.add('hide');$('level7').scrollIntoView({behavior:'smooth'});};
+
+/* 第七关 积木小铺 */
+let built=new Set();
+function markBuild(k){
+  built.add(k);
+  $('flipMsg').textContent=`已完成 ${built.size} / 2 组积木拼搭`;
+  if(built.size>=2)$('unlock8').classList.remove('hide');
+}
+$('unlock8').onclick=()=>{$('level8').classList.remove('hide');$('unlock8').classList.add('hide');$('level8').scrollIntoView({behavior:'smooth'});};
+</script>
+</body>
+</html>
